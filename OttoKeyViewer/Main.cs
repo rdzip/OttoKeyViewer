@@ -39,7 +39,7 @@ namespace OttoKeyViewer
 #else
 			OttoLogger.Setup(modEntry.Logger, OttoLogger.LogLevel.Info);
 #endif
-			GameVersion = (int)AccessTools.Field(typeof(GCNS), "releaseNumber").GetValue(null);
+			GameVersion = (int)AccessTools.Field(typeof(Releases), "releaseNumber").GetValue(null);
 			OttoLogger.Info($"Game Version: {GameVersion}");
 			ModPath = modEntry.Path;
 			harmony = new Harmony(modEntry.Info.Id);
@@ -219,7 +219,7 @@ namespace OttoKeyViewer
 
 		public static OttoKeyViewer CreateOtto()
 		{
-			GameObject ottoObject = new GameObject("KeyViewer");
+			GameObject ottoObject = new GameObject("OttoKeyViewer");
 			ottoObject.transform.SetParent(OttoCanvas.transform);
 			ottoObject.AddComponent<RectTransform>();
 			return ottoObject.AddComponent<OttoKeyViewer>();
@@ -242,8 +242,8 @@ namespace OttoKeyViewer
 				}
 			}
 			Otto.SetBpmConfig(OttoConfig.changeColorType, OttoConfig.startBpm, OttoConfig.endBpm);
-			Otto.SetKeyIgnoreConfig(OttoConfig.keyIgnoreType, 
-				OttoConfig.keyIgnoreType == Config.KeyIgnoreType.Blacklist ? 
+			Otto.SetKeyIgnoreConfig(OttoConfig.keyIgnoreType,
+				OttoConfig.keyIgnoreType == Config.KeyIgnoreType.Blacklist ?
 				OttoConfig.blackList : OttoConfig.whiteList);
 			Otto.SetOutline(OttoConfig.useOutline);
 		}
@@ -251,6 +251,13 @@ namespace OttoKeyViewer
 		public static void StateFail()
 		{
 			Otto.StateFail();
+			if (scrController.instance.gameworld)
+			{
+				if (scrController.instance.playerOne.currFloor.seqID == 0 && UnityEngine.Random.Range(0f, 1f) <= 0.1f)
+				{
+					Otto.SetQhar();
+				}
+			}
 		}
 
 		public static void StateWon()
@@ -266,6 +273,8 @@ namespace OttoKeyViewer
 		public static void Show()
 		{
 			Otto.Show();
+			if (OttoConfig.whileNotPlaying != Config.WhileNotPlaying.Nothing)
+				Otto.StatePlay();
 		}
 
 		public static void Hide()

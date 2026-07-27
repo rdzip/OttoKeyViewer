@@ -29,9 +29,6 @@ namespace OttoKeyViewer
 		private TextMeshProUGUI ottoText;
 		private TextMeshProUGUI ottoShadow;
 
-		private Material outlineMaterial;
-		private Material shadowMaterial;
-
 		private HashSet<KeyCode> ottoKeys = new HashSet<KeyCode>();
 		private bool ottoLeft = false;
 		private bool ottoOff = false;
@@ -53,7 +50,7 @@ namespace OttoKeyViewer
 
 			shadowObject.SetActive(!useOutline);
 			shadowObject.GetComponent<TextMeshProUGUI>().color = Color.black.WithAlpha(useOutline ? 0f : 0.5f);
-			ottoText.fontMaterial = useOutline ? outlineMaterial : shadowMaterial;
+			ottoText.fontSharedMaterial.SetFloat("_OutlineWidth", useOutline ? 0.2f : 0f);
 		}
 
 		public void SetOnOff(bool onOff)
@@ -106,15 +103,9 @@ namespace OttoKeyViewer
 			ottoText = textObject.AddComponent<TextMeshProUGUI>();
 			ottoText.alignment = TextAlignmentOptions.Center;
 			ottoText.overflowMode = TextOverflowModes.Overflow;
-			ottoText.enableWordWrapping = false;
+			ottoText.textWrappingMode = TextWrappingModes.NoWrap;
 			ottoText.text = "";
-			ottoText.font = RDConstants.data.latinFontTMPro;
-
-			outlineMaterial = ottoText.fontMaterial;
-			Texture texture = ottoText.fontMaterial.mainTexture;
-			Assets.tmpMaterial.mainTexture = texture;
-			shadowMaterial = Assets.tmpMaterial;
-			ottoText.fontMaterial = shadowMaterial;
+			ottoText.font = Assets.fontAsset;
 
 			shadowObject = Instantiate(textObject, transform);
 			shadowObject.name = "Shadow";
@@ -312,7 +303,6 @@ namespace OttoKeyViewer
 			ottoFail = false;
 			ottoWon = false;
 			UpdateText();
-			UpdateSprite();
 		}
 
 		public void Show()
@@ -320,8 +310,6 @@ namespace OttoKeyViewer
 			ottoFail = ottoWon = false;
 			UpdateText();
 			SetOnOff(true);
-			UpdateSprite();
-			UpdateColor();
 			imageObject.SetActive(true);
 			textObject.SetActive(true);
 			shadowObject.SetActive(true);
@@ -356,6 +344,11 @@ namespace OttoKeyViewer
 		public void SetDizzy()
 		{
 			ottoImage.sprite = ottoOff ? Assets.ottoDizzyOff : Assets.ottoDizzyOn;
+		}
+
+		public void SetQhar()
+		{
+			ottoImage.sprite = ottoOff ? Assets.ottoQharOff : Assets.ottoQharOn;
 		}
 
 		public void ClearKeys()

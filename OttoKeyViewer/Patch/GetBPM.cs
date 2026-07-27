@@ -4,6 +4,7 @@ using HarmonyLib;
 
 namespace OttoKeyViewer
 {
+	[HarmonyPatch]
 	public static class GetBpm
 	{
 		private static float bpm = 0f;
@@ -30,7 +31,7 @@ namespace OttoKeyViewer
 			{
 				return 60.0 / (floor.nextfloor.entryTime - floor.entryTime);
 			}
-			return scrController.instance.speed * (double)bpm;
+			return scrController.instance.d_speed * (double)bpm;
 		}
 
 		public static void LevelStart(scrController __instance)
@@ -56,7 +57,7 @@ namespace OttoKeyViewer
 			float num = bpm;
 			if (__instance.currentSeqID != 0)
 			{
-				double speed = scrController.instance.speed;
+				double speed = scrController.instance.d_speed;
 				num = bpm * (float)speed;
 			}
 			TileBpm = num;
@@ -64,88 +65,90 @@ namespace OttoKeyViewer
 		}
 
 		[HarmonyPatch(typeof(scrUIController), "WipeToBlack")]
-		public static class WipeTo
+		[HarmonyPostfix]
+		public static void WipeTo()
 		{
-			public static void Postfix()
-			{
-				CurrBpm = TileBpm = 0f;
-			}
+			CurrBpm = TileBpm = 0f;
 		}
 
-		[HarmonyPatch(typeof(scrCalibrationPlanet), "Start")]
-		public static class CalibrationStart
+		[HarmonyPatch(typeof(scnCalibration), "Start")]
+		[HarmonyPostfix]
+		public static void CalibrationStart()
 		{
-			public static void Postfix()
-			{
-				CurrBpm = TileBpm = 0f;
-			}
+			CurrBpm = TileBpm = 0f;
 		}
 
 		[HarmonyPatch(typeof(scnEditor), "ResetScene")]
-		public static class ResetEditor
+		[HarmonyPostfix]
+		public static void ResetEditor()
 		{
-			public static void Postfix()
-			{
-				CurrBpm = TileBpm = 0f;
-			}
+			CurrBpm = TileBpm = 0f;
 		}
 
 		[HarmonyPatch(typeof(scnEditor), "Play")]
-		public static class Play
+		[HarmonyPostfix]
+		public static void Play()
 		{
-			public static void Postfix()
-			{
-				LevelStart(scrController.instance);
-			}
+			LevelStart(scrController.instance);
 		}
 
 		[HarmonyPatch(typeof(scrUIController), nameof(scrUIController.WipeFromBlack))]
-		public static class WipeFrom
+		[HarmonyPostfix]
+		public static void WipeFrom()
 		{
-			public static void Postfix()
-			{
-				if (scrController.instance.gameworld && (scnEditor.instance == null || !scrController.instance.paused)) LevelStart(scrController.instance);
-			}
+			if (scrController.instance.gameworld && (scnEditor.instance == null || !scrController.instance.paused)) LevelStart(scrController.instance);
+		}
+
+		[HarmonyPatch(typeof(scrLoader), "WipeToBlack")]
+		[HarmonyPrefix]
+		public static void WipeToScene()
+		{
+			CurrBpm = TileBpm = 0f;
+		}
+
+		[HarmonyPatch(typeof(scrLoader), "WipeFromBlack")]
+		[HarmonyPostfix]
+		public static void WipeFromScene()
+		{
+			if (scrController.instance.gameworld && (scnEditor.instance == null || !scrController.instance.paused)) LevelStart(scrController.instance);
 		}
 
 		[HarmonyPatch(typeof(scrPlanet), "MoveToNextFloor")]
-		public static class MoveToNextFloor
+		[HarmonyPostfix]
+		public static void MoveToNextFloor(scrPlanet __instance, scrFloor floor)
 		{
-			public static void Postfix(scrPlanet __instance, scrFloor floor)
+			if (!__instance.controller.gameworld)
 			{
-				if (!__instance.controller.gameworld)
-				{
-					CurrBpm = TileBpm = 0f;
-					return;
-				}
-				if (floor.nextfloor == null) return;
-				bool isCW = scrController.instance.isCW;
-				Math.Round(scrMisc.GetAngleMoved(floor.entryangle, floor.exitangle, isCW) / 3.14159274101257 * 180.0);
-				double speed = __instance.controller.speed;
-				double num = GetCurrentBPM(floor, bpm) * (double)playbackSpeed * (double)pitch;
-				double f = GetCurrentBPM((floor.nextfloor == null) ? floor : floor.nextfloor, bpm) * (double)playbackSpeed * (double)pitch;
-				bool flag = false;
-				if (Main.OttoConfig.ignoreMultipress)
-				{
-					bool flag2 = true;
-					double angleMoved = scrMisc.GetAngleMoved(floor.entryangle, floor.exitangle, !floor.isCCW);
-					double num2 = scrMisc.AngleToTime(angleMoved, (double)__instance.conductor.bpm * __instance.controller.speed);
-					double num3 = 1.56905098538846;
-					bool flag3 = flag2 & angleMoved > num3;
-					double num4 = (double)__instance.controller.averageFrameTime * 2.5;
-					bool flag4 = flag3 & num2 > num4;
-					double num5 = 0.0299999993294477;
-					flag = (!(flag4 & num2 > num5) && !DoubleEquals(f, num));
-				}
-				TileBpm = bpm * (float)speed;
-				if (flag || beforeMultipress)
-				{
-					num = beforebpm;
-				}
-				CurrBpm = (float)num;
-				beforeMultipress = flag;
-				beforebpm = num;
+				CurrBpm = TileBpm = 0f;
+				return;
 			}
+			if (floor.nextfloor == null) return;
+			bool isCW = __instance.planetarySystem.isCW;
+			Math.Round(scrMisc.GetAngleMoved(floor.entryangle, floor.exitangle, isCW) / 3.14159274101257 * 180.0);
+			double speed = __instance.planetarySystem.speed;
+			double num = GetCurrentBPM(floor, bpm) * (double)playbackSpeed * (double)pitch;
+			double f = GetCurrentBPM((floor.nextfloor == null) ? floor : floor.nextfloor, bpm) * (double)playbackSpeed * (double)pitch;
+			bool flag = false;
+			if (Main.OttoConfig.ignoreMultipress)
+			{
+				bool flag2 = true;
+				double angleMoved = scrMisc.GetAngleMoved(floor.entryangle, floor.exitangle, !floor.isCCW);
+				double num2 = scrMisc.AngleToTime(angleMoved, (double)__instance.conductor.bpm * __instance.planetarySystem.speed);
+				double num3 = 1.56905098538846;
+				bool flag3 = flag2 & angleMoved > num3;
+				double num4 = (double)__instance.controller.averageFrameTime * 2.5;
+				bool flag4 = flag3 & num2 > num4;
+				double num5 = 0.0299999993294477;
+				flag = (!(flag4 & num2 > num5) && !DoubleEquals(f, num));
+			}
+			TileBpm = bpm * (float)speed;
+			if (flag || beforeMultipress)
+			{
+				num = beforebpm;
+			}
+			CurrBpm = (float)num;
+			beforeMultipress = flag;
+			beforebpm = num;
 		}
 	}
 }

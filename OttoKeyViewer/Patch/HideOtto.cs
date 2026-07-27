@@ -8,60 +8,81 @@ using System.Threading.Tasks;
 
 namespace OttoKeyViewer.Patch
 {
+	[HarmonyPatch]
 	public static class HideOtto
 	{
 		public static bool Show = false;
 
-		[HarmonyPatch(typeof(scrUIController), "WipeToBlack")]
-		public static class WipeTo
+		[HarmonyPatch(typeof(scrUIController), nameof(scrUIController.WipeToBlack))]
+		[HarmonyPrefix]
+		public static void WipeTo()
 		{
-			public static void Postfix()
-			{
-				Show = false;
-				Main.Hide();
-			}
+			Show = false;
+			Main.Hide();
 		}
 
-		[HarmonyPatch(typeof(scrCalibrationPlanet), "Start")]
-		public static class CalibrationStart
+		[HarmonyPatch(typeof(scnCalibration), "Start")]
+		[HarmonyPostfix]
+		public static void CalibrationStart()
 		{
-			public static void Postfix()
-			{
-				Show = false;
-				Main.Hide();
-			}
+			Show = false;
+			Main.Hide();
 		}
 
 		[HarmonyPatch(typeof(scnEditor), "ResetScene")]
-		public static class ResetEditor
+		[HarmonyPostfix]
+		public static void ResetEditor()
 		{
-			public static void Postfix()
-			{
-				Show = false;
-				Main.Hide();
-			}
+			Show = false;
+			Main.Hide();
 		}
 
-		[HarmonyPatch(typeof(scnEditor), "Play")]
-		public static class Play
+		[HarmonyPatch(typeof(scnEditor), nameof(scnEditor.Play))]
+		[HarmonyPostfix]
+		public static void Play()
 		{
-			public static void Postfix()
+			Show = true;
+			Main.Show();
+		}
+
+		[HarmonyPatch(typeof(scrUIController), nameof(scrUIController.WipeFromBlack))]
+		[HarmonyPostfix]
+		public static void WipeFrom()
+		{
+			if (scrController.instance.gameworld && (scnEditor.instance == null || scnEditor.instance.playMode))
 			{
 				Show = true;
 				Main.Show();
 			}
 		}
 
-		[HarmonyPatch(typeof(scrUIController), nameof(scrUIController.WipeFromBlack))]
-		public static class WipeFrom
+		[HarmonyPatch(typeof(scrLoader), "WipeToBlack")]
+		[HarmonyPrefix]
+		public static void WipeToScene()
 		{
-			public static void Postfix()
+			Show = false;
+			Main.Hide();
+		}
+
+		[HarmonyPatch(typeof(scrLoader), "WipeFromBlack")]
+		[HarmonyPostfix]
+		public static void WipeFromScene()
+		{
+			if (scrController.instance.gameworld && (scnEditor.instance == null || scnEditor.instance.playMode))
 			{
-				if (scrController.instance.gameworld && (scnEditor.instance == null || !scrController.instance.paused))
-				{
-					Show = true;
-					Main.Show();
-				}
+				Show = true;
+				Main.Show();
+			}
+		}
+
+		[HarmonyPatch(typeof(scnEditor), "Update")]
+		[HarmonyPostfix]
+		public static void HideIfAutoAndNeed(scnEditor __instance)
+		{
+			if (__instance.shouldHideGameplayUIForAutoplay)
+			{
+				Show = false;
+				Main.Hide();
 			}
 		}
 	}

@@ -15,7 +15,7 @@ namespace OttoKeyViewer
 		//[Draw("X				", Type = DrawType.Slider, Min = 0f, Max = 1)]
 		public float x = 0.5f;
 		//[Draw("Y				", Type = DrawType.Slider, Min = 0f, Max = 1f)]
-		public float y = 0.5f;
+		public float y = 0.1f;
 		//[Draw("Size				", Type = DrawType.Slider, Min = 0.25f, Max = 5f)]
 		public float size = 1f;
 		//[Draw("While not playing.", Vertical = true)]

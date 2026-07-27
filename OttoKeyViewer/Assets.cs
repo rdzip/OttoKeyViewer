@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 
 namespace OttoKeyViewer
@@ -24,27 +25,30 @@ namespace OttoKeyViewer
 		public static Sprite ottoNervousOff;
 		public static Sprite ottoDizzyOn;
 		public static Sprite ottoDizzyOff;
+		public static Sprite ottoQharOn;
+		public static Sprite ottoQharOff;
 
-		public static Material tmpMaterial;
+		public static TMP_FontAsset fontAsset;
 		public static void Load(string path)
 		{
-			Asset = AssetBundle.LoadFromMemory(File.ReadAllBytes(Path.Combine(path, "assets")));
+			Asset = AssetBundle.LoadFromMemory(File.ReadAllBytes(Path.Combine(path, "otto")));
 
-			ottoOn = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_on.png");
-			ottoLeft = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_left.png");
-			ottoRight = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_right.png");
-			ottoOff = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_off.png");
-			ottoOffLeft = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_off_left.png");
-			ottoOffRight = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_off_right.png");
-			ottoHappy = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_happy.png");
-			ottoMiss = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_miss.png");
-			ottoNervousOn = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_nervous_on.png");
-			ottoNervousOff = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_nervous_off.png");
-			ottoDizzyOn = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_dizzy_on.png");
-			ottoDizzyOff = Asset.LoadAsset<Sprite>("Assets/Sprites/otto_dizzy_off.png");
+			ottoOn = Asset.LoadAsset<Sprite>("Assets/Otto/otto_on.png");
+			ottoLeft = Asset.LoadAsset<Sprite>("Assets/Otto/otto_left.png");
+			ottoRight = Asset.LoadAsset<Sprite>("Assets/Otto/otto_right.png");
+			ottoOff = Asset.LoadAsset<Sprite>("Assets/Otto/otto_off.png");
+			ottoOffLeft = Asset.LoadAsset<Sprite>("Assets/Otto/otto_off_left.png");
+			ottoOffRight = Asset.LoadAsset<Sprite>("Assets/Otto/otto_off_right.png");
+			ottoHappy = Asset.LoadAsset<Sprite>("Assets/Otto/otto_happy.png");
+			ottoMiss = Asset.LoadAsset<Sprite>("Assets/Otto/otto_miss.png");
+			ottoNervousOn = Asset.LoadAsset<Sprite>("Assets/Otto/otto_nervous_on.png");
+			ottoNervousOff = Asset.LoadAsset<Sprite>("Assets/Otto/otto_nervous_off.png");
+			ottoDizzyOn = Asset.LoadAsset<Sprite>("Assets/Otto/otto_dizzy_on.png");
+			ottoDizzyOff = Asset.LoadAsset<Sprite>("Assets/Otto/otto_dizzy_off.png");
+			ottoQharOn = Asset.LoadAsset<Sprite>("Assets/Otto/otto_qhar_on.png");
+			ottoQharOff = Asset.LoadAsset<Sprite>("Assets/Otto/otto_qhar_off.png");
 
-
-			tmpMaterial = Asset.LoadAsset<Material>("Assets/Materials/godoMaum SDF.mat");
+			fontAsset = Asset.LoadAsset<TMP_FontAsset>("Assets/Otto/godoMaum SDF.asset");
 		}
 	}
 }
