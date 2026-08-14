@@ -1,6 +1,7 @@
 ﻿using Discord;
 using HarmonyLib;
 using OttoKeyViewer.Utils;
+using SkyHook;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -151,10 +152,34 @@ namespace OttoKeyViewer
 				if (OttoConfig.keyIgnoreType != Config.KeyIgnoreType.None)
 				{
 					List<KeyCode> configList = OttoConfig.keyIgnoreType == Config.KeyIgnoreType.Blacklist ? OttoConfig.blackList : OttoConfig.whiteList;
+					GUILayout.BeginHorizontal();
 					if (GUILayout.Button(IsSettingsKey ? "Stop" : "Set Keys", GUILayout.Width(150))) IsSettingsKey = !IsSettingsKey;
+					if (OttoConfig.keyIgnoreType == Config.KeyIgnoreType.Whitelist)
+					{
+						if (GUILayout.Button("Load from key limit settings", GUILayout.Width(300)))
+						{
+							configList.Clear();
+							if (AsyncInputManager.isActive)
+							{
+								foreach (ushort key in Persistence.keyLimiterKeys.asyncKeysCache)
+								{
+									configList.Add(((Dictionary<KeyLabel, KeyCode>)typeof(SkyHookKeyMapper).GetField("AsyncKeyToUnityKeyMap", AccessTools.all).GetValue(null))[SkyHookKeyMapper.NativeKeyCodeToKeyLabel(key)]);
+								}
+							}
+							else
+							{
+								foreach (KeyCode key in Persistence.keyLimiterKeys.unityKeysCache)
+								{
+									configList.Add(key);
+								}
+							}
+						}
+					}
+					OttoConfig.syncWhiteList = GUILayout.Toggle(OttoConfig.syncWhiteList, "sync key limit settings");
+					GUILayout.EndHorizontal();
 					if (IsSettingsKey)
 					{
-						if ((Event.current.isKey && Event.current.keyCode != KeyCode.None && Event.current.type == EventType.KeyDown))
+						if ((Event.current.isKey && Event.current.keyCode != KeyCode.None && Event.current.type == UnityEngine.EventType.KeyDown))
 						{
 							var k = Event.current.keyCode;
 							if (!configList.Contains(k))
@@ -197,6 +222,21 @@ namespace OttoKeyViewer
 			modEntry.OnSaveGUI = (entry) =>
 			{
 				UnityModManager.ModSettings.Save<Config>(OttoConfig, entry);
+			};
+
+			modEntry.OnUpdate = (entry, _) =>
+			{
+				if (ADOBase.isLevelEditor)
+				{
+					if (ADOBase.editor.playMode && ADOBase.editor.shouldHideGameplayUIForAutoplay)
+					{
+						Otto.Inactive();
+					}
+					else
+					{
+						Otto.Active();
+					}
+				}
 			};
 		}
 

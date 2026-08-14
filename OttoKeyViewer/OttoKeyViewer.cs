@@ -336,6 +336,20 @@ namespace OttoKeyViewer
 			UpdateColor();
 		}
 
+		public void Active()
+		{
+			imageObject.SetActive(true);
+			textObject.SetActive(true);
+			shadowObject.SetActive(true);
+		}
+
+		public void Inactive()
+		{
+			imageObject.SetActive(false);
+			textObject.SetActive(false);
+			shadowObject.SetActive(false);
+		}
+
 		public void SetAngry()
 		{
 			ottoImage.sprite = ottoOff ? Assets.ottoNervousOff : Assets.ottoNervousOn;

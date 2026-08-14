@@ -115,6 +115,7 @@
     <Compile Include="Patch\GetBPM.cs" />
     <Compile Include="Patch\GetState.cs" />
     <Compile Include="Patch\HideOtto.cs" />
+    <Compile Include="Patch\KeyLimit.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ReplayInput.cs" />
     <Compile Include="Utils\GUILayoutUtils.cs" />

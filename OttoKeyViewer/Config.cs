@@ -34,6 +34,7 @@ namespace OttoKeyViewer
 		public KeyIgnoreType keyIgnoreType = KeyIgnoreType.None;
 		public List<KeyCode> blackList = new List<KeyCode>();
 		public List<KeyCode> whiteList = new List<KeyCode>();
+		public bool syncWhiteList = false;
 
 		public void OnChange()
 		{
